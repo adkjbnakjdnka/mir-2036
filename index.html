@@ -2514,44 +2514,92 @@
       /* 9. Timeline 2026-2036 fits cleanly inside ONE mobile screen (100svh) */
       #viewTimeline .page-inner {
         min-height: 100svh;
-        height: 100svh;
-        padding: calc(3.85rem + env(safe-area-inset-top, 0px)) 1.05rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
-        justify-content: space-between;
-        gap: 0.35rem;
+        height: auto;
+        padding: calc(3.9rem + env(safe-area-inset-top, 0px)) 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        justify-content: flex-start;
+        gap: 0.3rem;
       }
 
       #viewTimeline .section-eyebrow {
-        margin-bottom: 0.2rem;
-        font-size: 0.7rem;
+        margin-bottom: 0.16rem;
+        font-size: 0.68rem;
       }
 
       #viewTimeline .section-title {
-        font-size: clamp(1.38rem, 5.8vw, 1.72rem);
-        margin-bottom: 0.45rem;
+        font-size: clamp(1.32rem, 5.4vw, 1.66rem);
+        margin-bottom: 0.5rem;
       }
 
+      /* All 5 year pills fit cleanly on ONE row with zero clipping (320px-430px) */
       #viewTimeline .timeline-pills {
-        padding: 0.25rem 0 0.4rem;
-        gap: 0.4rem;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.3rem;
+        padding: 0.2rem 0 0.45rem;
+        overflow: visible;
       }
 
       #viewTimeline .year-btn {
-        padding: 0.46rem 1.02rem;
-        font-size: 0.88rem;
+        width: 100%;
+        min-width: 0;
+        padding: 0.46rem 0.1rem;
+        font-size: clamp(0.76rem, 3.2vw, 0.88rem);
+        text-align: center;
       }
 
+      /* Never clip year number or bottom chips inside mobile timeline card */
       #viewTimeline .timeline-card {
-        flex: 1 1 auto;
+        flex: 0 0 auto;
+        height: auto;
         min-height: 0;
-        overflow-y: auto;
-        padding: 0.9rem 0;
-        gap: 0.55rem;
-        align-content: center;
+        max-height: none;
+        overflow: visible;
+        padding: 0.8rem 0 0.9rem;
+        gap: 0.48rem;
+        align-content: start;
+      }
+
+      /* Hide giant duplicate year number on mobile (already highlighted in 5-pill bar above) */
+      #viewTimeline .tl-year-display {
+        display: none;
+      }
+
+      #viewTimeline .tl-stage {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin-bottom: 0.25rem;
+      }
+
+      #viewTimeline .tl-headline {
+        font-size: clamp(1.18rem, 4.9vw, 1.38rem);
+        line-height: 1.25;
+        margin-bottom: 0.55rem;
+      }
+
+      #viewTimeline .tl-desc {
+        font-size: 0.91rem;
+        line-height: 1.48;
+        margin-bottom: 0.75rem;
+      }
+
+      #viewTimeline .tl-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.42rem;
+        margin-top: 0.25rem;
+      }
+
+      #viewTimeline .tl-facts > * {
+        padding: 0.38rem 0.82rem;
+        font-size: 0.8rem;
       }
 
       #viewTimeline .timeline-nav-row {
-        margin-top: 0.35rem;
-        padding-top: 0.35rem;
+        margin-top: auto;
+        padding-top: 0.6rem;
         flex: 0 0 auto;
       }
     }
@@ -2775,10 +2823,12 @@
 
       #viewSpheres .split-wrap {
         width: 100%;
-        flex: 0 1 auto;
-        height: min(50svh, 460px);
-        max-height: 50svh;
-        aspect-ratio: auto;
+        max-width: min(100%, calc(56svh * 16 / 9));
+        margin: 0 auto;
+        flex: 0 0 auto;
+        height: auto;
+        max-height: 56svh;
+        aspect-ratio: 16 / 9;
         border-radius: 20px;
       }
 
