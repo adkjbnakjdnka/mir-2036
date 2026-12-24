@@ -2615,6 +2615,42 @@
       transition-duration: 0.12s;
     }
 
+
+    /* ========== HERO CTA POSITION FIX (DESKTOP + MOBILE) ========== */
+    @media (min-width: 901px) {
+      .hero-cta-inner {
+        position: relative;
+        z-index: 4;
+        margin: -0.25rem auto 0.6rem;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        min-height: 100svh !important;
+        height: 100svh !important;
+        overflow: hidden !important;
+      }
+      .hero-copy {
+        padding-top: max(4.2rem, calc(env(safe-area-inset-top, 0px) + 3.2rem)) !important;
+      }
+      .hero-cta-inner {
+        position: absolute !important;
+        top: auto !important;
+        bottom: max(4.5rem, calc(env(safe-area-inset-bottom, 0px) + 3.8rem)) !important;
+        left: 50% !important;
+        transform: translate3d(-50%, 0, 0) !important;
+        z-index: 8 !important;
+        width: auto !important;
+        margin: 0 !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2643,9 +2679,9 @@
         <div class="hero-eyebrow" id="heroEyebrow"><span class="hero-eyebrow-inner">2026 &rarr; 2036</span></div>
         <h1 class="hero-title" id="heroTitle"><span class="hero-title-inner">Мир через 10 лет</span></h1>
         <p class="hero-sub" id="heroSub"><span class="hero-sub-inner">Дом, учёба, медицина и транспорт &mdash; только реальные прогнозы</span></p>
-        <div class="hero-cta-inner">
-          <button class="pill hero-cta" id="heroStartBtn" type="button">Начать <span class="hero-cta-arrow" aria-hidden="true">&rarr;</span></button>
-        </div>
+      </div>
+      <div class="hero-cta-inner" id="heroCtaWrap">
+        <button class="pill hero-cta" id="heroStartBtn" type="button">Начать <span class="hero-cta-arrow" aria-hidden="true">&rarr;</span></button>
       </div>
 
       <div class="hero-media">
@@ -3060,16 +3096,18 @@
         manifestoWords = Array.prototype.slice.call(manifestoStatement.querySelectorAll('.mw'));
       }
 
-      // IntersectionObserver for Editorial Index staggered entrance
+      // IntersectionObserver for Editorial Index staggered entrance (replays every time!)
       if (indexSection && 'IntersectionObserver' in window) {
         var idxObs = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
               indexSection.classList.add('in-view');
-              idxObs.disconnect();
+            } else {
+              // Reset only when scrolled completely out of view (zero flicker while visible)
+              indexSection.classList.remove('in-view');
             }
           });
-        }, { threshold: 0.16 });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
         idxObs.observe(indexSection);
       } else if (indexSection) {
         indexSection.classList.add('in-view');
@@ -3171,7 +3209,10 @@
           heroSub.style.opacity = hFade.toFixed(3);
         }
         if (heroStartBtn && heroStartBtn.parentElement) {
-          heroStartBtn.parentElement.style.transform = 'translate3d(0,' + (-hp * 22).toFixed(2) + 'px,0)';
+          var isMobCta = window.innerWidth <= 900;
+          heroStartBtn.parentElement.style.transform = isMobCta
+            ? ('translate3d(-50%,' + (-hp * 18).toFixed(2) + 'px,0)')
+            : ('translate3d(0,' + (-hp * 22).toFixed(2) + 'px,0)');
           heroStartBtn.parentElement.style.opacity = (1 - clamp01(hp / 0.5)).toFixed(3);
         }
         if (heroScrollCue) {
@@ -3368,6 +3409,16 @@
         activeOverlay = null;
         document.body.classList.remove('overlay-open');
         viewBackBtn.classList.remove('visible', 'night-mode');
+        if (indexSection) {
+          var rect = indexSection.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            indexSection.classList.remove('in-view');
+            void indexSection.offsetWidth;
+            requestAnimationFrame(function () {
+              indexSection.classList.add('in-view');
+            });
+          }
+        }
       }
 
       function updateBackBtnTheme() {
