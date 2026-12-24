@@ -2642,12 +2642,160 @@
       .hero-cta-inner {
         position: absolute !important;
         top: auto !important;
-        bottom: max(4.5rem, calc(env(safe-area-inset-bottom, 0px) + 3.8rem)) !important;
+        bottom: max(5.35rem, calc(env(safe-area-inset-bottom, 0px) + 4.65rem)) !important;
         left: 50% !important;
         transform: translate3d(-50%, 0, 0) !important;
         z-index: 8 !important;
         width: auto !important;
         margin: 0 !important;
+      }
+    }
+
+
+    /* ========== TARGETED POLISH V2 ========== */
+
+    /* 1. Crisp Hero CTA: no fighting transition during scroll, smooth return, no backdrop flicker */
+    .hero-cta-inner {
+      transition: none;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .hero-cta-inner.is-returning {
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-cta {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translateZ(0);
+    }
+
+    /* 2. Smoother GPU-only transitions across interactive controls (zero extra blur) */
+    .view-overlay,
+    .index-row,
+    .year-btn,
+    .sphere-tab,
+    .quiz-btn,
+    .timeline-card,
+    .split-details {
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 3. Compact "4 сферы жизни" on mobile so tabs + slider + description fit ONE screen */
+    @media (max-width: 900px) {
+      #viewSpheres .page-inner {
+        min-height: 100svh;
+        padding: calc(3.8rem + env(safe-area-inset-top, 0px)) 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        justify-content: flex-start;
+      }
+
+      #viewSpheres .section-eyebrow {
+        margin-bottom: 0.18rem;
+        font-size: 0.68rem;
+      }
+
+      #viewSpheres .section-title {
+        font-size: clamp(1.36rem, 5.6vw, 1.7rem);
+        margin-bottom: 0.6rem;
+      }
+
+      #viewSpheres .spheres-tabs {
+        gap: 0.4rem;
+        margin-bottom: 0.65rem;
+        padding-bottom: 0.25rem;
+      }
+
+      #viewSpheres .sphere-tab {
+        padding: 0.44rem 0.92rem;
+        font-size: 0.84rem;
+      }
+
+      #viewSpheres .split-wrap {
+        aspect-ratio: 16 / 9.4;
+        max-height: 36svh;
+        border-radius: 16px;
+      }
+
+      #viewSpheres .split-mobile-caps {
+        margin-top: 0.55rem;
+        gap: 0.45rem;
+      }
+
+      #viewSpheres .split-details {
+        margin-top: 0.7rem;
+        padding-top: 0.7rem;
+        gap: 0.65rem;
+      }
+
+      #viewSpheres .split-col h3 {
+        font-size: 0.84rem;
+        margin-bottom: 0.18rem;
+      }
+
+      #viewSpheres .split-col p {
+        font-size: 0.82rem;
+        line-height: 1.38;
+      }
+    }
+
+
+    /* Compact "4 сферы жизни" on DESKTOP (> 900px) so everything fits ONE screen (1280x720 / 1366x768 / 1440x900) */
+    @media (min-width: 901px) {
+      #viewSpheres .page-inner {
+        min-height: 100svh;
+        height: 100svh;
+        max-width: 1120px;
+        padding: clamp(3.6rem, 7vh, 4.8rem) clamp(1.5rem, 4vw, 3rem) clamp(1.2rem, 2.8vh, 2rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      #viewSpheres .section-eyebrow {
+        margin-bottom: 0.28rem;
+      }
+
+      #viewSpheres .section-title {
+        font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+        margin-bottom: clamp(0.65rem, 1.6vh, 1.1rem);
+      }
+
+      #viewSpheres .spheres-tabs {
+        margin-bottom: clamp(0.75rem, 1.8vh, 1.2rem);
+        padding-bottom: 0.2rem;
+        gap: 0.5rem;
+      }
+
+      #viewSpheres .sphere-tab {
+        padding: 0.5rem 1.15rem;
+        font-size: 0.92rem;
+      }
+
+      #viewSpheres .split-wrap {
+        width: 100%;
+        flex: 0 1 auto;
+        height: min(50svh, 460px);
+        max-height: 50svh;
+        aspect-ratio: auto;
+        border-radius: 20px;
+      }
+
+      #viewSpheres .split-details {
+        margin-top: clamp(0.85rem, 2vh, 1.35rem);
+        padding-top: clamp(0.75rem, 1.8vh, 1.15rem);
+        gap: clamp(1.25rem, 3vw, 2.5rem);
+      }
+
+      #viewSpheres .split-col h3 {
+        font-size: 0.95rem;
+        margin-bottom: 0.25rem;
+      }
+
+      #viewSpheres .split-col p {
+        font-size: 0.92rem;
+        line-height: 1.45;
       }
     }
 
@@ -3209,11 +3357,22 @@
           heroSub.style.opacity = hFade.toFixed(3);
         }
         if (heroStartBtn && heroStartBtn.parentElement) {
+          var ctaWrap = heroStartBtn.parentElement;
           var isMobCta = window.innerWidth <= 900;
-          heroStartBtn.parentElement.style.transform = isMobCta
-            ? ('translate3d(-50%,' + (-hp * 18).toFixed(2) + 'px,0)')
-            : ('translate3d(0,' + (-hp * 22).toFixed(2) + 'px,0)');
-          heroStartBtn.parentElement.style.opacity = (1 - clamp01(hp / 0.5)).toFixed(3);
+          if (sy <= 8) {
+            ctaWrap.classList.add('is-returning');
+            ctaWrap.style.opacity = '1';
+            ctaWrap.style.pointerEvents = 'auto';
+            ctaWrap.style.transform = isMobCta ? 'translate3d(-50%,0,0)' : 'translate3d(0,0,0)';
+          } else {
+            ctaWrap.classList.remove('is-returning');
+            var ctaAlpha = 1 - clamp01(hp / 0.48);
+            ctaWrap.style.opacity = ctaAlpha.toFixed(3);
+            ctaWrap.style.pointerEvents = ctaAlpha < 0.08 ? 'none' : 'auto';
+            ctaWrap.style.transform = isMobCta
+              ? ('translate3d(-50%,' + (-hp * 18).toFixed(2) + 'px,0)')
+              : ('translate3d(0,' + (-hp * 22).toFixed(2) + 'px,0)');
+          }
         }
         if (heroScrollCue) {
           heroScrollCue.style.opacity = String(Math.max(0, 0.9 * (1 - clamp01(sy / 140))));
@@ -3943,56 +4102,132 @@
       var quizRestartBtn = document.getElementById('quizRestartBtn');
       var confettiCanvas = document.getElementById('quizConfettiCanvas');
 
+      var confettiRafId = null;
       function launchConfetti() {
         if (!confettiCanvas || prefersReducedMotion) return;
+        if (confettiRafId) {
+          window.cancelAnimationFrame(confettiRafId);
+          confettiRafId = null;
+        }
         var ctx = confettiCanvas.getContext('2d');
         if (!ctx) return;
-        var W = confettiCanvas.width = window.innerWidth;
-        var H = confettiCanvas.height = window.innerHeight;
-        var palette = ['#5C8E6E', '#8CB89C', '#D8B48A', '#7FA5C8', '#C98A7A', '#1E1E1E'];
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var W = window.innerWidth;
+        var H = window.innerHeight;
+        confettiCanvas.width = Math.round(W * dpr);
+        confettiCanvas.height = Math.round(H * dpr);
+        confettiCanvas.style.width = W + 'px';
+        confettiCanvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Editorial warm celebratory palette
+        var palette = ['#C9A25B', '#6E9C7B', '#C87E6A', '#7298BC', '#EFECE4', '#5B6B8C'];
         var pieces = [];
-        for (var i = 0; i < 72; i++) {
+
+        function addBurst(originX, originY, baseAngle, spread, count, speedMin, speedMax) {
+          for (var i = 0; i < count; i++) {
+            var angle = baseAngle + (Math.random() - 0.5) * spread;
+            var speed = speedMin + Math.random() * (speedMax - speedMin);
+            var isCircle = Math.random() < 0.24;
+            pieces.push({
+              x: originX + (Math.random() - 0.5) * 18,
+              y: originY + (Math.random() - 0.5) * 18,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              w: isCircle ? (4 + Math.random() * 4) : (6 + Math.random() * 6.5),
+              h: isCircle ? (4 + Math.random() * 4) : (3.5 + Math.random() * 4),
+              circle: isCircle,
+              color: palette[Math.floor(Math.random() * palette.length)],
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 0.16,
+              tilt: Math.random() * Math.PI * 2,
+              vt: 0.08 + Math.random() * 0.12,
+              swayAmp: 0.4 + Math.random() * 1.1,
+              swayFreq: 0.04 + Math.random() * 0.05,
+              swayPhase: Math.random() * Math.PI * 2,
+              gravity: 0.16 + Math.random() * 0.09,
+              drag: 0.985 - Math.random() * 0.008,
+              alpha: 1,
+              delay: Math.floor(Math.random() * 8)
+            });
+          }
+        }
+
+        // Dual angled side bursts + gentle upper shower
+        addBurst(W * 0.08, H * 0.62, -Math.PI * 0.32, 0.58, 52, 9.5, 16.5);
+        addBurst(W * 0.92, H * 0.62, -Math.PI * 0.68, 0.58, 52, 9.5, 16.5);
+        for (var k = 0; k < 44; k++) {
+          var isCircleTop = Math.random() < 0.28;
           pieces.push({
-            x: W * 0.5 + (Math.random() - 0.5) * 140,
-            y: H * 0.36,
-            vx: (Math.random() - 0.5) * 11,
-            vy: -4 - Math.random() * 9,
-            size: 5 + Math.random() * 6,
-            color: palette[i % palette.length],
+            x: Math.random() * W,
+            y: -16 - Math.random() * (H * 0.28),
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: 1.8 + Math.random() * 2.6,
+            w: isCircleTop ? (4 + Math.random() * 3.5) : (5.5 + Math.random() * 6),
+            h: isCircleTop ? (4 + Math.random() * 3.5) : (3.5 + Math.random() * 3.8),
+            circle: isCircleTop,
+            color: palette[k % palette.length],
             rot: Math.random() * Math.PI * 2,
-            vr: (Math.random() - 0.5) * 0.22,
-            alpha: 1
+            vr: (Math.random() - 0.5) * 0.14,
+            tilt: Math.random() * Math.PI * 2,
+            vt: 0.07 + Math.random() * 0.11,
+            swayAmp: 0.6 + Math.random() * 1.3,
+            swayFreq: 0.035 + Math.random() * 0.045,
+            swayPhase: Math.random() * Math.PI * 2,
+            gravity: 0.09 + Math.random() * 0.06,
+            drag: 0.99,
+            alpha: 1,
+            delay: Math.floor(Math.random() * 20)
           });
         }
+
         var frame = 0;
+        var maxFrames = 210;
         function draw() {
           ctx.clearRect(0, 0, W, H);
           frame++;
           var alive = false;
           for (var j = 0; j < pieces.length; j++) {
             var p = pieces[j];
-            p.x += p.vx;
+            if (frame < p.delay) { alive = true; continue; }
+            p.x += p.vx + Math.sin(frame * p.swayFreq + p.swayPhase) * p.swayAmp;
             p.y += p.vy;
-            p.vy += 0.26;
-            p.vx *= 0.99;
+            p.vy = Math.min(p.vy + p.gravity, 9.5);
+            p.vx *= p.drag;
             p.rot += p.vr;
-            if (frame > 55) p.alpha = Math.max(0, p.alpha - 0.022);
-            if (p.alpha > 0.02 && p.y < H + 30) alive = true;
+            p.tilt += p.vt;
+
+            if (frame > 130) {
+              p.alpha = Math.max(0, p.alpha - 0.016);
+            }
+            if (p.alpha > 0.02 && p.y < H + 36) alive = true;
+
             ctx.save();
             ctx.globalAlpha = p.alpha;
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rot);
             ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+            if (p.circle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              var scaleY = Math.cos(p.tilt);
+              ctx.scale(1, Math.abs(scaleY) < 0.14 ? 0.14 : scaleY);
+              ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+            }
             ctx.restore();
           }
-          if (alive && frame < 140) {
-            window.requestAnimationFrame(draw);
+          if (alive && frame < maxFrames) {
+            confettiRafId = window.requestAnimationFrame(draw);
           } else {
             ctx.clearRect(0, 0, W, H);
+            confettiCanvas.width = 0;
+            confettiCanvas.height = 0;
+            confettiRafId = null;
           }
         }
-        window.requestAnimationFrame(draw);
+        confettiRafId = window.requestAnimationFrame(draw);
       }
 
       function renderQuizQuestion() {
